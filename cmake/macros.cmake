@@ -27,7 +27,11 @@ macro(DEFINE_PLATFORM targetName)
         target_compile_definitions(${targetName} PRIVATE WIN32_LEAN_AND_MEAN)
         target_compile_definitions(${targetName} PUBLIC ${targetName}_PLATFORM_WINDOWS)
         set(USE_WINDOWS TRUE)
-    elseif(UNIX AND NOT APPLE)
+    elseif(APPLE)
+        message(STATUS "Apple/macOS session detected")
+        target_compile_definitions(${targetName} PUBLIC ${targetName}_PLATFORM_APPLE)
+        set(USE_APPLE TRUE)
+    elseif(UNIX)
         if(DEFINED ENV{WAYLAND_DISPLAY})
             message(STATUS "Wayland session detected")
             target_compile_definitions(${targetName} PUBLIC ${targetName}_PLATFORM_WAYLAND)
@@ -71,7 +75,6 @@ macro(CREATE_PROJECT name)
     message(STATUS "SRC_FILES: ${SRC_FILES}")
     message(STATUS "HEADER_FILES: ${HEADER_FILES}")
 
-
     add_executable(${PROJECT_NAME} ${SRC_FILES} ${HEADER_FILES})
     set_target_properties(${PROJECT_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
 
@@ -80,5 +83,4 @@ macro(CREATE_PROJECT name)
 
     SETUP_TARGET_DEFAULTS(${PROJECT_NAME})
     DEFINE_PLATFORM(${PROJECT_NAME})
-
 endmacro()
