@@ -17,16 +17,6 @@
 #include "error.h"
 #include "window.h"
 
-
-//Random wavelength evaluation: genuine single wavelength
-//Random wavelength evaluation: hero wavelength sampling
-//fixed wavelength buckets.
-
-//Show error loss
-
-// User input: number n of samples, with n usually being rather large (100, or more)                                             //Random sampling
-// M samples that are equidistant across the visible range User input: number m of samples, with m usually in the range 8 to 45  // Fixed wavelength buckets
-
 static const std::map<std::pair<int,int>, glm::vec3> k_GroundTruth =
 {
     // Illuminant A
@@ -80,6 +70,7 @@ struct DashboardState final
 };
 
 
+// Helper to provide Timed results for Fixed sampling
 static SamplingResult EvaluateFixed(
     const NamedSpectrum& lum,
     const NamedSpectrum& ref,
@@ -92,6 +83,7 @@ static SamplingResult EvaluateFixed(
     return { xyz, XYZToSRGB(xyz), us };
 }
 
+// Helper to provide Timed results for Random sampling
 static SamplingResult EvaluateRandom(
     const NamedSpectrum& lum,
     const NamedSpectrum& ref,
@@ -104,6 +96,7 @@ static SamplingResult EvaluateRandom(
     return { xyz, XYZToSRGB(xyz), us };
 }
 
+// Helper to provide Timed results for Hero sampling
 static SamplingResult EvaluateHero(
     const NamedSpectrum& lum,
     const NamedSpectrum& ref,
@@ -116,7 +109,7 @@ static SamplingResult EvaluateHero(
     return { xyz, XYZToSRGB(xyz), us };
 }
 
-
+// Helper for Imgui
 static void BuildXY(const std::vector<SpectralSample>& samples, std::vector<float>& x, std::vector<float>& y)
 {
     x.resize(samples.size());

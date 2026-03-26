@@ -40,16 +40,27 @@ private:
 
 
 // Lerp between the two nearest samples to evaluate the spectrum at a given wavelength
-float LerpAt(const std::vector<SpectralSample>& raw, float wavelength, bool zeroOutOfRange = false)
+float LerpAt(const std::vector<SpectralSample>& raw, float wavelength)
 {
-    const auto upper = std::lower_bound(raw.begin(), raw.end(), wavelength,
-        [](const SpectralSample& s, float wl) { return s.wavelength < wl; });
+    // Find the first sample whose wavelength is >= the query wavelength
+    const auto upper = std::lower_bound(raw.begin(), raw.end(), wavelength,[](const SpectralSample& s, float wl)
+    {
+        return s.wavelength < wl;
+    });
 
-    if (upper == raw.end())   return zeroOutOfRange ? 0.f : std::prev(upper)->value;
-    if (upper == raw.begin()) return zeroOutOfRange ? 0.f : upper->value;
+    // Query is at or beyond the last sample -> return the last value
+    if (upper == raw.end())   return std::prev(upper)->value;
 
+    // Query is before the first sample -> return the first value
+    if (upper == raw.begin()) return upper->value;
+
+    // Get the previous value
     const auto lower = std::prev(upper);
+
+    // get normalized position of the wavelength
     const float t = (wavelength - lower->wavelength) / (upper->wavelength - lower->wavelength);
+
+    //Perform lerp
     return lower->value + t * (upper->value - lower->value);
 }
 
